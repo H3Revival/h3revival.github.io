@@ -22,8 +22,8 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir -p _site
-          cp index.html robots.txt sitemap.xml _site/
-          for file in index.html robots.txt sitemap.xml; do test -s "_site/$file" || exit 1; done
+          cp index.html robots.txt sitemap.xml googlece5f1c2d5bbcef32.html _site/
+          for file in index.html robots.txt sitemap.xml googlece5f1c2d5bbcef32.html; do test -s "_site/$file" || exit 1; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

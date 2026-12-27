@@ -1,0 +1,27 @@
+name: Website availability
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public endpoints
+        run: |
+          set -eu
+          base=https://h3revival.github.io
+          for path in / /pt-br/ /robots.txt /sitemap.xml /googlece5f1c2d5bbcef32.html; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 20 --retry 2 "$base$path" -o response
+            test -s response
+            case "$path" in
+              /) grep -F 'lang="en"' response ;;
+              /pt-br/) grep -F 'lang="pt-BR"' response ;;
+              /robots.txt) grep -F 'Sitemap: https://h3revival.github.io/sitemap.xml' response ;;
+              /sitemap.xml) grep -F 'https://h3revival.github.io/pt-br/' response ;;
+              /googlece5f1c2d5bbcef32.html) grep -Fx 'google-site-verification: googlece5f1c2d5bbcef32.html' response ;;
+            esac >/dev/null
+            echo "OK $path"
+          done

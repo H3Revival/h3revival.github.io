@@ -23,6 +23,8 @@ jobs:
           cp pt-br/index.html _site/pt-br/index.html
           cp index.html robots.txt sitemap.xml googlece5f1c2d5bbcef32.html _site/
           for file in pt-br/index.html index.html robots.txt sitemap.xml googlece5f1c2d5bbcef32.html; do test -s "_site/$file" || exit 1; done
+      - name: Validate static site
+        run: python3 scripts/validate_site.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

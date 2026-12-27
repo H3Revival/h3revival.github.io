@@ -1,0 +1,38 @@
+name: Website quality audit
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Audit public pages
+        run: |
+          set -eu
+          mkdir -p reports
+          for locale in en pt-br; do
+            url=https://h3revival.github.io/
+            if [ "$locale" = pt-br ]; then url="${url}pt-br/"; fi
+            npx --yes lighthouse@12.8.2 "$url" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="reports/$locale.json"
+          done
+      - name: Summarize scores
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print("| Locale | Performance | Accessibility | Best practices | SEO |", file=out)
+              print("|---|---|---|---|---|", file=out)
+              for p in sorted(Path("reports").glob("*.json")):
+                  cats = json.loads(p.read_text())["categories"]
+                  scores = [str(round(cats[k]["score"] * 100)) if cats[k]["score"] is not None else "N/A" for k in ("performance", "accessibility", "best-practices", "seo")]
+                  print("| " + " | ".join([p.stem] + scores) + " |", file=out)
+          PY
+      - name: Save reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: reports/
+          retention-days: 14

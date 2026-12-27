@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas / Perguntas e ideias
+    url: https://github.com/orgs/H3Revival/discussions
+    about: Ask the community in English or Portuguese.
+  - name: Allwinner H3 board reports
+    url: https://github.com/H3Revival/.github/issues/new?template=hardware_support.yml
+    about: Share your board revision and components in the community repository.
+  - name: Security / Segurança
+    url: https://github.com/H3Revival/.github/blob/main/SECURITY.md
+    about: Use private reporting for vulnerabilities.

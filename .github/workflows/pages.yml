@@ -1,11 +1,13 @@
 name: Deploy website
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 permissions: {}
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 jobs:
   build:
@@ -27,9 +29,11 @@ jobs:
       - name: Validate static site
         run: python3 scripts/validate_site.py _site
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: _site
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     permissions:
       pages: write

@@ -1,0 +1,28 @@
+name: Website issue / Problema no site
+description: Report a broken link, translation issue, layout bug or accessibility problem
+title: "[Website] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Portuguese are welcome. Oculte dados pessoais nas capturas de tela.
+        [Report security problems privately](https://github.com/H3Revival/h3revival.github.io/security/advisories/new).
+  - type: input
+    id: page
+    attributes:
+      label: Page URL / Endereço da página
+      placeholder: https://h3revival.github.io/pt-br/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Include the steps or the exact text and the expected result. Indique os passos ou o texto e o resultado esperado.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device / Navegador e dispositivo

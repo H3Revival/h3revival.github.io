@@ -1,0 +1,48 @@
+name: External links
+on:
+  schedule:
+    - cron: '41 13 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public documentation links
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          from urllib.request import Request, urlopen
+          import time
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.urls = set()
+              def handle_starttag(self, tag, attrs):
+                  href = dict(attrs).get("href", "")
+                  if tag == "a" and urlsplit(href).scheme == "https" and urlsplit(href).hostname == "github.com":
+                      self.urls.add(href)
+          parser = Links()
+          for path in ("/", "/pt-br/"):
+              with urlopen("https://h3revival.github.io" + path, timeout=20) as response:
+                  parser.feed(response.read().decode("utf-8"))
+          if not parser.urls:
+              raise SystemExit("No GitHub links found")
+          failures = []
+          for url in sorted(parser.urls):
+              for attempt in range(3):
+                  try:
+                      with urlopen(Request(url, headers={"User-Agent": "H3Revival-LinkCheck/1.0"}), timeout=20) as response:
+                          print("OK", response.status, url)
+                      break
+                  except Exception as exc:
+                      if attempt == 2:
+                          failures.append(url)
+                          print("FAILED", url, exc)
+                      else:
+                          time.sleep(3)
+          if failures:
+              raise SystemExit("External link checks failed")
+          PY
